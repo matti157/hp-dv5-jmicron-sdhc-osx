@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a hardware or kernel-extension problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: Hardware and OS
+      description: Machine model, PCI ID, exact OS X version/build and architecture.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Reproduction
+      description: Card type/capacity and whether temporary or installed.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Redacted diagnostics
+      description: No card data, passwords, complete logs or disk images.
+  - type: checkboxes
+    attributes:
+      label: Safety
+      options:
+        - label: I kept a known-working rollback copy and boot method.
+          required: true

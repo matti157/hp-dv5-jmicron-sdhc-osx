@@ -1,0 +1,8 @@
+/build/
+/dependencies/
+/dist/
+.DS_Store
+*.log
+*.o
+*.dmg
+*.img
