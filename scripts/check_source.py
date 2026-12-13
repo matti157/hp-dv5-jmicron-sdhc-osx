@@ -275,7 +275,7 @@ def main():
     print("== Package hygiene ==")
     leaked = []
     for directory, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "build", "dist")]
+        dirnames[:] = [d for d in dirnames if d not in (".git", "build", "dist", "__pycache__")]
         for name in filenames:
             relative = os.path.relpath(os.path.join(directory, name), ROOT)
             if name in (".DS_Store",) or name.endswith((".log", ".dmg", ".img", ".o")):
