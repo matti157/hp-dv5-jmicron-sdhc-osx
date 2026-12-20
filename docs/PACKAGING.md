@@ -3,7 +3,7 @@
 Create the release archive for a version:
 
 ```sh
-sh scripts/package-release.sh 1.0.0
+sh scripts/package-release.sh 1.0.1
 ```
 
 The script runs on any POSIX shell with `python3` and standard tools available,
@@ -13,7 +13,7 @@ on Linux or macOS. It never installs, never uses SSH, and never touches
 ## What goes into the archive
 
 ```
-hp-dv5-jmicron-sdhc-osx-1.0.0/
+JMicronSDHC-v1.0.1-10.6.8/
   README.md, CHANGELOG.md, CONTRIBUTING.md, SECURITY.md
   LICENSE, MODIFICATIONS.md
   docs/                 INSTALL.md, BUILD.md, LEGAL.md, THIRD_PARTY.md,
@@ -49,8 +49,8 @@ the source they build is the source of the binary they were given.
 1. Commit the version bump in `CHANGELOG.md` and any source change.
 2. Run `sh scripts/package-release.sh <version>`.
 3. Verify `SHA256SUMS` inside the extracted archive.
-4. Tag the commit `v<version>` and attach the ZIP.
-5. Record the ZIP's own SHA-256 in the release notes.
+4. Tag the commit `v<version>` and attach `dist/JMicronSDHC-v<version>-10.6.8.tar.gz`.
+5. Record the archive's own SHA-256 in the release notes.
 
 The bundle version inside `Info.plist` (`CFBundleVersion`) is kept in sync with
 the tested binary rather than with the release tag. At v1.0.0 it is `1.1d1`,
