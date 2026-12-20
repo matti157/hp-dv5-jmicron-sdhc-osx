@@ -5,7 +5,7 @@ dv5-1170el, derived from the community VoodooSDHCI driver.
 
 * **Repository:** <https://github.com/matti157/hp-dv5-jmicron-sdhc-osx>
 * **Technical repository name:** `hp-dv5-jmicron-sdhc-osx`
-* **Release:** `v1.0.0`
+* **Release:** `v1.0.1` (same kext as `v1.0.0`; see [CHANGELOG.md](CHANGELOG.md))
 * **Kext bundle version:** `1.1d1` (kept unchanged so it still matches the tested binary)
 * **Bundle identifier:** `com.dv5.JMicronSDHC`
 * **Executable:** `VoodooSDHC` (x86_64 kernel extension)
@@ -67,7 +67,7 @@ laboratory result.
 
 Support for **OS X 10.7 Lion** is a **planned future build**. It is **not
 available**, **not built** and **not tested**, and **no Lion artifact, tag,
-release asset or binary exists** in this repository or in the v1.0.0 release.
+release asset or binary exists** in this repository or in the v1.0.0 or v1.0.1 releases.
 
 Nothing in this repository should be read as a Lion claim. Lion uses a different
 kernel extension ABI, so a Lion build would be a separate artifact with its own

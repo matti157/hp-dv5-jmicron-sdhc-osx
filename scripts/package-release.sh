@@ -4,8 +4,9 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
+VERSION="${1:-1.0.1}"
 DIST="$ROOT/dist"
-NAME="JMicronSDHC-v1.0.0-10.6.8"
+NAME="JMicronSDHC-v${VERSION}-10.6.8"
 ARCHIVE="$DIST/$NAME.tar.gz"
 
 mkdir -p "$DIST"
