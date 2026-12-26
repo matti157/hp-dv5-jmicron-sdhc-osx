@@ -1,91 +1,58 @@
 # Building
 
-The kernel extension is built and linked on macOS. There is no cross-compiler
-requirement and no dependency to install: the only prerequisites are Xcode and
-the Mac OS X 10.6 SDK.
+You do not need this to use the driver: a ready-made one is in every release.
 
-## Prerequisites
+## What you need
 
-| Tool | Path used by default | Override |
+A Mac with **Xcode 4.2** and the **Mac OS X 10.6 SDK**. There is no Linux build: the driver needs Apple's headers and linker.
+
+If your tools are not in the usual place, set these variables:
+
+| Tool | Default path | Variable |
 | --- | --- | --- |
-| Mac OS X 10.6 SDK | `/Developer/SDKs/MacOSX10.6.sdk` | `OSX_SDK` |
-| Compiler | `/Developer/usr/bin/clang` (Xcode 4.2) | `MAC_CC` |
+| SDK | `/Developer/SDKs/MacOSX10.6.sdk` | `OSX_SDK` |
+| Compiler | `/Developer/usr/bin/clang` | `MAC_CC` |
 | Linker | `/Developer/usr/bin/ld` | `MAC_LD` |
-
-`Xcode 4.2` is the toolchain the shipped binary was produced with: it provides
-`clang` and a `ld` that supports `-kext`, plus `libkmod.a` in the 10.6 SDK.
 
 ## Build
 
-From the root of the repository on the Mac:
+```sh
+sh scripts/build-macos.sh writable   # normal driver, like the released one
+sh scripts/build-macos.sh            # read-only driver, for safe experiments
+```
+
+The read-only version refuses every write, so a bug cannot damage a card. To see which version is loaded, look at `DV5ReadOnly` in the output of `ioreg -l`.
+
+The result is `build/JMicronSDHC.kext`. The script writes only in `build/`, installs nothing, and stops if that driver already exists: move `build/` away before building again.
+
+## Try it without installing
 
 ```sh
-sh scripts/build-macos.sh            # read-only driver, the default
-sh scripts/build-macos.sh writable   # write support enabled
+sudo cp -R build/JMicronSDHC.kext /tmp/
+sudo chown -R root:wheel /tmp/JMicronSDHC.kext
+kextutil -n -t /tmp/JMicronSDHC.kext      # check only, nothing is loaded
+sudo kextutil -t /tmp/JMicronSDHC.kext    # load it until the next restart
 ```
 
-The read-only build defines `READONLY_DRIVER`, so any write is refused with
-`kIOReturnNotWritable` and the driver publishes `DV5ReadOnly = true`. Use it
-while you are gaining confidence in a change. **The binary published in
-`bundle/` is a `writable` build.**
+OS X only loads drivers that belong to `root:wheel`, which is why the copy is needed. If another version of the driver is already loaded, unload it first with `sudo kextunload -b com.dv5.JMicronSDHC`.
 
-The script:
+To install your build, follow the [installation guide](INSTALL.md) with this kext instead of the one in `bundle/`.
 
-* refuses to run if the SDK or `libkmod.a` is missing;
-* refuses to overwrite an existing bundle, so you must move `build/` aside
-  first if it exists;
-* compiles `src/VoodooSDHC.cpp` with the same flags as the original build
-  (`-arch x86_64 -mkernel -nostdinc -isysroot <SDK> -DKERNEL -DKERNEL_PRIVATE
-  -DUSE_SDMA=1 [-DDV5_WRITABLE=1] -mmacosx-version-min=10.6 -O2 -Wall`);
-* generates the tiny `info.c` that declares the kernel module entry points and
-  the bundle version `1.1d1`;
-* links with `ld -kext -arch x86_64 -macosx_version_min 10.6` against
-  `libkmod.a`;
-* copies `src/Info.plist` in place, sets `755` on directories and the
-  executable and `644` on the plist;
-* prints the MD5 and SHA-256 of the executable.
-
-It writes only inside `build/`, never into `/S/L_E`, and never installs or loads
-anything. It does not use SSH and does not contact the network.
-
-Output:
-
-```
-build/JMicronSDHC.kext/Contents/MacOS/VoodooSDHC
-build/JMicronSDHC.kext/Contents/Info.plist
-```
-
-## Validate without installing
+## Check your changes
 
 ```sh
-kextutil -n -t build/JMicronSDHC.kext
+python3 scripts/check_source.py                       # any computer; also runs on GitHub
+sh scripts/verify-corresponding-source-macos.sh       # on the Mac, needs Python 3: checks the files, then rebuilds
 ```
 
-`-n` resolves and checks dependencies against the running kernel without
-loading; `-t` runs the bundle self test. Prepend `sudo -A` only if the tool
-reports that it needs privileges. Neither form installs the kext.
+Your build will probably not be byte-for-byte identical to the released one, because the result depends on the exact version of the tools.
 
-To try it in memory without touching `/S/L/E`:
+## Make a release
 
-```sh
-sudo -A kextutil -t build/JMicronSDHC.kext
-```
+1. Describe the changes in `CHANGELOG.md` and commit.
+2. Run `sh scripts/package-release.sh <version>`. The archive appears in `dist/`, with the driver, the full source, the documents and a `SHA256SUMS` file.
+3. Tag the commit `v<version>`, attach the archive to the release and write its SHA-256 in the notes.
 
-Unload it again with `kextutil -d` or a reboot. Installing into
-`/System/Library/Extensions` is described in `INSTALL.md` and is a separate,
-deliberate step.
+If the driver itself changes, also update the expected checksums in `scripts/check_source.py`, `scripts/verify-corresponding-source-macos.sh` and [SOURCES.md](SOURCES.md).
 
-## Reproducibility
-
-Byte-identical output is not promised, because it depends on the exact clang,
-linker and SDK build. What is guaranteed is the correspondence between the
-sources in `src/` and the shipped executable, which the CI job
-`scripts/check_source.py` and the on-Mac script
-`scripts/verify-corresponding-source-macos.sh` both check. See
-`docs/SOURCE_PROVENANCE.md`.
-
-## Building on Linux
-
-There is no supported Linux build. The source uses IOKit and Mach headers from
-the Mac SDK and must be compiled against that SDK. Kernel extensions cannot be
-linked with an ELF toolchain; `ld64.lld` does not support `-kext`.
+The release number and the version inside the kext are separate. The kext still says `1.1d1`, because the compiled file has not changed since it was tested.

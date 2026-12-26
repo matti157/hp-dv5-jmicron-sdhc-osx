@@ -1,27 +1,21 @@
-name: Bug report
-description: Report a hardware or kernel-extension problem
-title: "[Bug]: "
+name: Problem report
+description: The card reader does not work as expected
+title: "[Problem]: "
 labels: ["bug"]
 body:
   - type: textarea
     attributes:
-      label: Hardware and OS
-      description: Machine model, PCI ID, exact OS X version/build and architecture.
+      label: Laptop and system
+      description: Laptop model, OS X version, and what `ioreg -l -w0 | grep 'pci197b,2382'` shows.
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Reproduction
-      description: Card type/capacity and whether temporary or installed.
+      label: What happened
+      description: Type and size of the card, what you did, what you expected and what happened instead.
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Redacted diagnostics
-      description: No card data, passwords, complete logs or disk images.
-  - type: checkboxes
-    attributes:
-      label: Safety
-      options:
-        - label: I kept a known-working rollback copy and boot method.
-          required: true
+      label: Driver messages
+      description: The output of `grep DV5SDHC /var/log/kernel.log | tail -20`. Please do not add complete logs, files from the card or passwords.

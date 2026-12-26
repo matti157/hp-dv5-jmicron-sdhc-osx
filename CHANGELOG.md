@@ -1,18 +1,20 @@
 # Changelog
 
+## Documentation update, December 2026
+
+* All the documents were rewritten to be shorter and easier to follow.
+* **Lion:** the driver of v1.0.1 also works on OS X 10.7.5. It is the same file, no new build is needed.
+* The installation commands now use the right path inside the release archive.
+
+The driver has not changed.
+
 ## 1.0.1
 
-* Release packaging fix only: the `v1.0.0` GitHub release was published without
-  its archive attached and, being immutable, could not be corrected.
-* `v1.0.1` attaches `JMicronSDHC-v1.0.1-10.6.8.tar.gz` as a release asset.
-* The kext binary, `Info.plist` and source are unchanged from 1.0.0
-  (bundle version stays `1.1d1`; SHA-256 values in the README still apply).
+* Attached the release archive, which was missing from v1.0.0.
+* Same driver and same source as 1.0.0.
 
 ## 1.0.0
 
-* Initial public release for Mac OS X 10.6.8 x86_64.
-* JMicron PCI `197b:2382` SD/MMC host support.
-* SD 2 GB read/write, reinsertion and reboot validation.
-* Owner-reported SDHC 16 GB read/write confirmation.
-* Activity LED support visually confirmed on the HP Pavilion dv5-1170el.
-* Lion 10.7 support planned only; no Lion build shipped.
+* First public version, tested on Mac OS X 10.6.8.
+* Reads and writes SD and SDHC cards on the JMicron `197b:2382` reader.
+* The activity light works.
