@@ -1,7 +1,7 @@
-# Security policy
+# Security
 
-This kext runs in the kernel. Do not load an unverified build in a production or irreplaceable system.
+This driver runs inside the kernel, so a bug can crash the system or damage the files on a card. Use only releases from this repository or a build you made yourself, and keep a backup.
 
-Use GitHub private vulnerability reporting if enabled. Otherwise open a non-sensitive issue asking for a private contact channel. Never publish private data, crash dumps, card contents or passwords.
+**To report a security problem**, use [Report a vulnerability](https://github.com/matti157/hp-dv5-jmicron-sdhc-osx/security/advisories/new) on GitHub. The report is private. Please do not open a public issue.
 
-Include OS X build/architecture, machine/PCI ID, build hash/kext version, a minimal panic or I/O reproduction, and whether the kext was temporary or installed.
+Useful information: OS X version, laptop model, PCI ID of the reader, checksum of the driver, and the shortest way to reproduce the problem. Please do not send files from the card, complete crash reports or passwords.

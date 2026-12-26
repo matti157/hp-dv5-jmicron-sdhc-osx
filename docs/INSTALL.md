@@ -1,145 +1,89 @@
-# Installation
+# Installation guide
 
-This describes how to install the driver on a machine that is already running
-Mac OS X 10.6.8. Nothing here happens automatically: every command is run by
-you, and no step deletes anything.
+The quick steps are in the [README](../README.md#-install). This page covers updating, checking, removing and solving problems.
 
-## Before you start
+## Contents
 
-* Confirm the reader is the one this driver matches:
+1. [Before you start](#1-before-you-start)
+2. [Install or update](#2-install-or-update)
+3. [Check that it works](#3-check-that-it-works)
+4. [Remove the driver](#4-remove-the-driver)
+5. [Problems](#5-problems)
 
-  ```sh
-  ioreg -p IOService -n J381 -w0 | head -20
-  system_profiler SPPCIDataType | grep -A3 -i jmicron
-  ```
+## 1. Before you start
 
-  You should see PCI ID `197b:2382` (function 0). The alternative function
-  `197b:2381` is intentionally not matched.
+* You need Mac OS X 10.6.8 or OS X 10.7.5 with the 64-bit kernel. `uname -m` must print `x86_64`.
+* Your reader must be the JMicron `197b:2382`: see [the check in the README](../README.md#-is-it-the-right-driver-for-your-laptop).
+* Have a backup, and a way to start the laptop without its internal disk.
 
-* Identify your volumes with `diskutil list` **before** doing anything.
-  On this hardware the BSD numbering is not stable across boots: a card inserted
-  at boot has been observed becoming `disk0` while the internal SSD became
-  `disk1`. Never assume `disk0` is the internal disk.
+To make sure the download is intact, open Terminal in the unpacked folder and run this. Every line must end with `OK`.
 
-* Keep a rollback path ready. Read the "Disabling / rolling back" section below
-  first, and note the current bundle path.
+```sh
+shasum -a 256 -c SHA256SUMS
+```
 
-## Install
+## 2. Install or update
 
-1. Move any existing copy aside, do not delete it:
+Run everything from the unpacked folder.
 
+1. **If an older copy is installed**, move it to your home folder first:
    ```sh
-   sudo mkdir -p /Users/Shared/sdhc-rollback
-   sudo mv /System/Library/Extensions/JMicronSDHC.kext \
-           /Users/Shared/sdhc-rollback/JMicronSDHC.kext.$(date +%Y%m%d-%H%M%S) 2>/dev/null || true
+   sudo mv /System/Library/Extensions/JMicronSDHC.kext ~/JMicronSDHC-old.kext
    ```
-
-2. Copy the bundle:
-
+2. **Copy the driver** and set owner and permissions:
    ```sh
-   sudo cp -R JMicronSDHC.kext /System/Library/Extensions/
-   ```
-
-3. Set ownership and permissions. The tested machine used `root:wheel`,
-   directories and the executable `755`, the plist `644`:
-
-   ```sh
+   sudo cp -R bundle/JMicronSDHC.kext /System/Library/Extensions/
    sudo chown -R root:wheel /System/Library/Extensions/JMicronSDHC.kext
    sudo chmod -R 755 /System/Library/Extensions/JMicronSDHC.kext
-   sudo chmod 644 /System/Library/Extensions/JMicronSDHC.kext/Contents/Info.plist
    ```
-
-4. Validate the bundle before relying on it. `kextutil -n` checks dependencies
-   without loading anything, and `-t` runs the self test:
-
+3. **Test it without loading it.** The answer must say that the driver *appears to be loadable*:
    ```sh
    kextutil -n -t /System/Library/Extensions/JMicronSDHC.kext
    ```
-
-   `sudo -A` is only needed if the tool asks for privileged access; on the tested
-   machine `kextutil -n -t` worked without it. If you do use `sudo`, pass `-A` so
-   that a graphical prompt is used instead of a password on the command line.
-
-   You are looking for *appears to be loadable*. On 10.6.8 the libraries in
-   `OSBundleLibraries` resolve against the running kernel.
-
-5. Rebuild the kext caches. Either of the following works; the second is the
-   one used on the tested machine:
-
+4. **Rebuild the driver cache** with the line for your system:
    ```sh
-   sudo kextcache -system-caches
-   sudo kextcache -system-mkext
+   sudo kextcache -system-mkext               # Snow Leopard 10.6.8
+   sudo kextcache -system-prelinked-kernel    # Lion 10.7.5
    ```
+5. **Restart.**
 
-6. Reboot, then verify:
+## 3. Check that it works
 
+```sh
+kextstat | grep JMicronSDHC
+grep DV5SDHC /var/log/kernel.log | tail
+```
+
+The first command shows that the driver is loaded. The second shows its messages:
+
+| Message | Meaning |
+| --- | --- |
+| `DV5SDHC: started 197b:2382, ...` | The driver found the reader and turned it on |
+| `DV5SDHC: card ready HC=1 blocks=30147584` | A card is ready. `HC=1` is an SDHC card, `HC=0` a standard SD card. Multiply the blocks by 512 to get the size in bytes |
+| `DV5SDHC: transfer failed ...` | A read or write went wrong |
+| `reset timeout`, `clock timeout`, `CMD... failed` | The reader or the card did not answer |
+
+## 4. Remove the driver
+
+1. Move it out of the system folder. To go back to an older copy, move that one in instead.
    ```sh
-   kextstat | grep -i dv5
-   dmesg | grep DV5SDHC
+   sudo mv /System/Library/Extensions/JMicronSDHC.kext ~/
    ```
+2. Rebuild the driver cache, as in step 4 above.
+3. Restart.
 
-   A successful start logs a line containing `DV5SDHC: started 197b:2382`. On
-   card insertion and after the card initialises, a second line reports the
-   capacity in blocks.
+The driver changes no other file and writes nothing permanent to the hardware.
 
-7. Insert a card and check it appears:
+## 5. Problems
 
-   ```sh
-   diskutil list
-   diskutil info -plist /Volumes/<YOUR_CARD>
-   ```
+**The card does not appear.** Check that the driver is loaded (section 3), then take the card out and insert it again. If `started` is in the log but `card ready` never appears, try another card of 32 GB or less.
 
-   The volume should report the reader as internal and, if the card is not
-   write-protected, as writable.
+**The card appears but cannot be written.** Look at the LOCK switch on its side. OS X also opens cards in NTFS format as read-only.
 
-## The LOCK switch
+**The files are damaged after pulling out the card.** The card was still mounted. Open Disk Utility and use *Repair Disk*. Next time, eject it first.
 
-The driver honours the card's physical write-protect switch. `diskutil info`
-reports the volume as read-only, and write attempts are refused with
-`kIOReturnNotWritable`. Do not force writes on a locked card.
+**`disk0` is not the internal disk any more.** On this laptop, a card that is already inserted at startup can become `disk0`. Run `diskutil list` and read the names before you use any command that writes to a disk.
 
-## Removing a card
+**There is also a `JMicronATA.kext`.** That is Apple's driver for another JMicron device. Leave it alone.
 
-**Unmount before removing the card.** Ejecting the volume with `diskutil eject`
-and then pulling the card is the safe sequence. Pulling a mounted card produces
-transfer errors; on the tested machine the reader recovered after the card was
-re-inserted, but data loss is still possible, especially when the LOCK switch is
-off.
-
-## Disabling / rolling back
-
-The kext does not touch anything outside `/System/Library/Extensions`, and the
-driver restores the PCI configuration bits it changed when it is unloaded.
-Rollback is therefore the same operation as install, in reverse:
-
-1. Move the bundle out of `/S/L/E` (move, never delete):
-
-   ```sh
-   sudo mv /System/Library/Extensions/JMicronSDHC.kext /Users/Shared/sdhc-rollback/
-   ```
-
-2. If you have an older bundle, move it back into place instead.
-3. Rebuild the caches: `sudo kextcache -system-mkext`.
-4. Reboot.
-
-If you kept the kext loaded without rebooting, `sudo kextunload
-/System/Library/Extensions/JMicronSDHC.kext` unloads it and restores the PCI
-state; reboot if in doubt.
-
-## Do not confuse this driver with `JMicronATA.kext`
-
-`JMicronATA.kext` is a storage controller driver for IDE/ATA on `197b:2368`. It
-is unrelated to the card reader and must not be modified, removed or extended to
-cover `197b:2381`. Both can be installed at the same time; they bind different
-PCI functions.
-
-## Known limitations
-
-* Cards larger than the tested ones: SDXC was never tested, MMC is not
-  implemented.
-* Sleep/wake was not tested with the reader.
-* The maximum bus clock is 25 MHz on a 4-bit bus.
-* No performance figure is published.
-* One transfer is split into 32 KiB chunks and each chunk is completed by
-  polling, so a card that stops responding stalls that request until the
-  timeout, not the whole system.
+Still stuck? [Open an issue](https://github.com/matti157/hp-dv5-jmicron-sdhc-osx/issues).
