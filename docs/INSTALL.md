@@ -42,7 +42,7 @@ Run everything from the unpacked folder.
    ```
 4. **Rebuild the driver cache** with the line for your system:
    ```sh
-   sudo kextcache -system-mkext               # Snow Leopard 10.6.8
+   sudo kextcache -local-root -system-mkext   # Snow Leopard 10.6.8
    sudo kextcache -system-prelinked-kernel    # Lion 10.7.5
    ```
 5. **Restart.**

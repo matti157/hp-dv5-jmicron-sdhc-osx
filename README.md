@@ -43,7 +43,7 @@ If you see one or more lines, you have the same reader. If nothing appears, this
    ```
 4. Rebuild the driver cache with the line for your system:
    ```sh
-   sudo kextcache -system-mkext               # Snow Leopard 10.6.8
+   sudo kextcache -local-root -system-mkext   # Snow Leopard 10.6.8
    sudo kextcache -system-prelinked-kernel    # Lion 10.7.5
    ```
 5. Restart and insert a card. 🎉
