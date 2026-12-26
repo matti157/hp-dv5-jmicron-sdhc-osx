@@ -4,6 +4,7 @@
 
 * All the documents were rewritten to be shorter and easier to follow.
 * **Lion:** the driver of v1.0.1 also works on OS X 10.7.5. It is the same file, no new build is needed.
+* **Sleep:** the owner confirmed that the reader works after the laptop wakes up.
 * The installation commands now use the right path inside the release archive.
 
 The driver has not changed.

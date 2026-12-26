@@ -64,5 +64,5 @@ Bit 0 of the host control register (`0x28`) turns on just before a transfer and 
 
 * No firmware was changed or included.
 * Memory Stick and xD were not added.
-* The behaviour of the reader during sleep was not tested.
+* No special handling was added for a card that stays in the reader during sleep. The reader works after the laptop wakes up, but this specific case was not tested.
 * The compiled driver was not rebuilt after the last hardware test, so the published file is the tested one.

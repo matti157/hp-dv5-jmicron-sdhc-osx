@@ -13,7 +13,7 @@ This driver makes the built-in SD card reader of the **HP Pavilion dv5** work on
 | Activity light | ✅ Works |
 | LOCK switch on the card | ✅ Respected: a locked card is read-only |
 | Loading at startup | ✅ Works |
-| Card left in the reader during sleep | ❔ Not tested |
+| Using the reader after sleep | ✅ Works |
 | SDXC cards (more than 32 GB) | ❔ Not tested |
 | MMC, Memory Stick, xD | ❌ Not supported |
 
